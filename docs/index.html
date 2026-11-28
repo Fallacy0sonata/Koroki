@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nanori — an AI character with a life off-screen</title>
+<meta name="description" content="Nanori is an AI character built solo by Koro: she chats, speaks, sings, plays games and lives in a 3D city. This page shows what she does and how she was engineered.">
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;font-weight:500;src:url(fonts/inter-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Space Grotesk";font-weight:500;src:url(fonts/space-grotesk-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Space Grotesk";font-weight:700;src:url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"JetBrains Mono";font-weight:400;src:url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"JetBrains Mono";font-weight:500;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2");font-display:swap}
+
+:root{
+  --bg:#070914; --bg2:#0c1022; --card:#10152b; --card2:#141a35; --line:#222a4d;
+  --ink:#e9ecf8; --muted:#97a0c3; --dim:#69718f;
+  --pink:#ff6fae; --cyan:#5ee7ff; --amber:#ffcf6e; --green:#7ef0b0;
+  --display:"Space Grotesk",Inter,system-ui,sans-serif;
+  --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --jp:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--pink)}
+.jp{font-family:var(--jp);letter-spacing:.2em;color:var(--dim);font-size:13px}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(30px,4.2vw,44px);line-height:1.1;margin:10px 0 14px;letter-spacing:-.01em}
+h3{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.25;margin:0 0 8px}
+section{padding:96px 0}
+.lead{font-size:19px;color:var(--muted);max-width:720px}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:20;background:rgba(7,9,20,.72);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+nav b{font-family:var(--display);font-size:18px;letter-spacing:.02em}
+nav b span{color:var(--pink)}
+nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:14px}
+nav ul a{color:var(--muted)}
+nav ul a:hover{color:var(--ink);text-decoration:none}
+
+/* hero */
+.hero{position:relative;min-height:min(100vh,860px);display:flex;align-items:flex-end;padding:0 0 72px;background:#05060f url(assets/hero-tower.jpg) center 30%/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,9,20,.15) 0%,rgba(7,9,20,.25) 45%,rgba(7,9,20,.92) 82%,var(--bg) 100%)}
+.hero .wrap{position:relative;width:100%}
+.hero h1{font-family:var(--display);font-weight:700;font-size:clamp(64px,11vw,148px);line-height:.9;letter-spacing:-.03em;margin:14px 0 18px}
+.hero h1 span{color:var(--pink);text-shadow:0 0 40px rgba(255,111,174,.45)}
+.hero p{font-size:clamp(18px,2vw,22px);max-width:640px;color:#d4d9ef;margin:0 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:rgba(16,21,43,.7)}
+.btn.primary{background:var(--pink);border-color:var(--pink);color:#14061a}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+
+/* numbers */
+.nums{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2)}
+.nums .wrap{display:grid;grid-template-columns:repeat(5,1fr)}
+.num{padding:30px 18px;border-left:1px solid var(--line)}
+.num:first-child{border-left:0}
+.num b{display:block;font-family:var(--mono);font-weight:500;font-size:clamp(26px,3vw,36px);color:var(--ink);line-height:1.1}
+.num span{display:block;margin-top:6px;font-size:13.5px;color:var(--muted);line-height:1.4}
+.num:nth-child(1) b{color:var(--green)}
+.num:nth-child(2) b{color:var(--amber)}
+.num:nth-child(3) b{color:var(--cyan)}
+
+/* who */
+.who{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.who figure{margin:0;position:relative}
+.who figure img{border-radius:18px;border:1px solid var(--line)}
+.who .chat{margin-top:22px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.who ul{list-style:none;padding:0;margin:22px 0 0}
+.who li{position:relative;padding:10px 0 10px 28px;border-top:1px solid var(--line);color:var(--muted)}
+.who li b{color:var(--ink);font-weight:600}
+.who li::before{content:"";position:absolute;left:4px;top:20px;width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink)}
+.cap{font-size:13.5px;color:var(--dim);margin-top:8px}
+
+/* features */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.tile .media{aspect-ratio:16/10;background:#05060f;overflow:hidden;position:relative}
+.tile .media img,.tile .media video{width:100%;height:100%;object-fit:cover}
+.tile .body{padding:18px 20px 20px;flex:1}
+.tile p{margin:0;color:var(--muted);font-size:15.5px}
+.tile .tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);display:block;margin-bottom:6px}
+.tile.wide{grid-column:span 2}
+.pending{display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--mono);font-size:13px;color:var(--dim);background:repeating-linear-gradient(135deg,#0b0f22 0 12px,#0e1329 12px 24px)}
+.song{display:flex;flex-direction:column;justify-content:center;gap:14px;height:100%;padding:24px;background:radial-gradient(400px 220px at 30% 20%,rgba(255,111,174,.25),transparent),radial-gradient(300px 200px at 90% 90%,rgba(94,231,255,.18),transparent),#0b0f22}
+.song b{font-family:var(--display);font-size:30px;line-height:1}
+.song small{font-family:var(--mono);color:var(--muted);font-size:12px;letter-spacing:.1em}
+.song audio{width:100%;filter:invert(.88) hue-rotate(180deg)}
+
+/* stories */
+.stories{background:linear-gradient(180deg,var(--bg),var(--bg2) 20%,var(--bg2) 80%,var(--bg))}
+.story{display:grid;grid-template-columns:280px 1fr;gap:40px;padding:40px 0;border-top:1px solid var(--line)}
+.story:first-of-type{border-top:0}
+.story .side .n{font-family:var(--mono);font-size:13px;color:var(--pink)}
+.story .side h3{font-size:26px;margin-top:8px}
+.story .side .big{font-family:var(--mono);font-size:40px;line-height:1.05;color:var(--amber);margin-top:18px}
+.story .side .big small{display:block;font-size:13px;color:var(--muted);margin-top:6px;font-family:var(--body);line-height:1.4}
+.story dl{margin:0;display:grid;grid-template-columns:130px 1fr;gap:10px 22px}
+.story dt{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding-top:4px}
+.story dd{margin:0;color:#cfd5ec}
+.story table{border-collapse:collapse;font-family:var(--mono);font-size:13.5px;margin:6px 0 4px}
+.story td,.story th{border-bottom:1px solid var(--line);padding:5px 16px 5px 0;text-align:left;font-weight:400}
+.story th{color:var(--dim);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.lesson{border-left:3px solid var(--pink);padding:6px 0 6px 16px;font-family:var(--display);font-size:19px;line-height:1.4;color:var(--ink)}
+.honest{font-size:14.5px;color:var(--amber);background:rgba(255,207,110,.07);border:1px solid rgba(255,207,110,.25);border-radius:10px;padding:10px 14px}
+.arrow{color:var(--green)}
+
+/* architecture */
+.arch{margin-top:36px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;overflow-x:auto}
+.arch svg{min-width:860px;width:100%;height:auto}
+.archnotes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+.archnotes div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:15px;color:var(--muted)}
+.archnotes b{display:block;color:var(--ink);font-family:var(--display);font-size:17px;margin-bottom:4px}
+
+/* timeline */
+.tl{position:relative;margin-top:36px;padding-left:28px}
+.tl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--pink),var(--cyan))}
+.tl div{position:relative;padding:0 0 26px}
+.tl div::before{content:"";position:absolute;left:-28px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--pink)}
+.tl b{font-family:var(--mono);font-size:13px;color:var(--pink);letter-spacing:.08em}
+.tl p{margin:2px 0 0;color:var(--muted)}
+
+/* words */
+.words{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.quote{font-family:var(--display);font-size:clamp(24px,2.8vw,32px);line-height:1.3}
+.quote span{color:var(--pink)}
+.story-text p{color:var(--muted);margin:0 0 14px}
+.story-text b{color:var(--ink)}
+.learned{list-style:none;padding:0;margin:0}
+.learned li{padding:14px 0;border-top:1px solid var(--line);color:var(--muted)}
+.learned li b{color:var(--ink)}
+
+footer{border-top:1px solid var(--line);padding:40px 0 60px;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  nav ul{display:none}
+  .nums .wrap{grid-template-columns:repeat(2,1fr)}
+  .num{border-left:0;border-top:1px solid var(--line)}
+  .who,.words{grid-template-columns:1fr;gap:36px}
+  .grid{grid-template-columns:1fr}
+  .tile.wide{grid-column:auto}
+  .story{grid-template-columns:1fr;gap:18px}
+  .story dl{grid-template-columns:1fr;gap:4px}
+  .story dt{padding-top:10px}
+  .archnotes{grid-template-columns:1fr}
+  section{padding:72px 0}
+}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap"><b>nanori<span>.</span></b>
+<ul><li><a href="#who">Who she is</a></li><li><a href="#can">What she does</a></li><li><a href="#stories">Engineering</a></li><li><a href="#inside">How it fits</a></li><li><a href="#timeline">Timeline</a></li></ul></div></nav>
+
+<header class="hero">
+<div class="wrap">
+<div class="kicker">A solo project by Koro · 2026</div>
+<h1>Nanori<span>.</span></h1>
+<p>An AI character with a life off-screen. She chats and speaks in two languages, sings, plays games, sleeps, remembers people, and lives in a 3D city that I built for her.</p>
+<div class="cta"><a class="btn primary" href="#can">See what she does ↓</a><a class="btn" href="#stories">Read the engineering</a></div>
+</div>
+</header>
+
+<div class="nums"><div class="wrap">
+<div class="num"><b>5,413</b><span>automated tests in the suite</span></div>
+<div class="num"><b>~$6.30</b><span>a month to keep her running</span></div>
+<div class="num"><b>670</b><span>features audited against production logs</span></div>
+<div class="num"><b>EN · JA</b><span>speaks English and Japanese</span></div>
+<div class="num"><b>4</b><span>bodies: chat, 3D stage, Minecraft, Roblox</span></div>
+</div></div>
+
+<section id="who"><div class="wrap who">
+<div>
+<div class="kicker">Who she is</div><div class="jp">なのり について</div>
+<h2>Not an assistant. A character who has her own day.</h2>
+<p class="lead">Nanori lives on Discord. She replies in her own voice, notices who is in the room, gets tired, falls asleep and wakes up remembering the people she talks to.</p>
+<ul>
+<li><b>Feelings are caused, not labelled.</b> An emotion engine turns events into hormone-like signals. The language model never sees numbers, only how she feels in words.</li>
+<li><b>She remembers people.</b> Each person has memories and a relationship that grows from stranger to close.</li>
+<li><b>She has a life between messages:</b> a heartbeat every minute, sleep, dreams, a journal and things she wonders about.</li>
+</ul>
+<div class="chat"><img src="assets/chat.jpg" alt="Discord: Koro asks 'Nanori?' and Nanori replies in her own words with a voice message attached" loading="lazy"></div>
+<div class="cap">A real reply in the test server. The voice message underneath is her speaking it.</div>
+</div>
+<figure><img src="assets/portrait.jpg" alt="Nanori's 3D body standing in her room at night" loading="lazy"><figcaption class="cap">Her 3D body, rendered live in Unity with simulated cloth.</figcaption></figure>
+</div></section>
+
+<section id="can" style="padding-top:40px"><div class="wrap">
+<div class="kicker">What she does</div><div class="jp">できること</div>
+<h2>One character, many bodies.</h2>
+<p class="lead">The same mind drives every one of these. Each was built, tested and measured separately.</p>
+<div class="grid">
+
+<div class="tile"><div class="media"><video src="assets/cloth.mp4" poster="assets/cloth-poster.jpg" autoplay muted loop playsinline></video></div>
+<div class="body"><span class="tag">3D stage · Unity</span><h3>She moves in real time</h3><p>Motion is generated live by a motion model, not keyframed. Her sweater and skirt are simulated every frame.</p></div></div>
+
+<div class="tile"><div class="media"><img src="assets/chess.jpg" alt="A chess game against Nanori inside Discord, with her commentary and Move / Type / Resign buttons" loading="lazy" style="object-position:top"></div>
+<div class="body"><span class="tag">Discord · games</span><h3>She plays chess, and talks about it</h3><p>A live board in one message, with buttons. She explains her moves in her own voice.</p></div></div>
+
+<div class="tile"><div class="media"><div class="song"><small>ORIGINAL SONG</small><b>Enter Name</b><audio controls preload="none" src="assets/enter-name.mp3"></audio><small>28 s · tease cut · her voice</small></div></div>
+<div class="body"><span class="tag">Voice · singing</span><h3>She speaks and sings</h3><p>Her speaking voice works in English and Japanese. Songs go through a chain that separates the vocals, converts them to her voice and mixes them back.</p></div></div>
+
+<div class="tile wide"><div class="media" style="aspect-ratio:21/9"><img src="assets/street.jpg" alt="A rainy neon street in Nanori's 3D city, with reflections on the wet road" loading="lazy"></div>
+<div class="body"><span class="tag">Website · Three.js</span><h3>She has a city</h3><p>A walkable 3D night district built for her, with shops, signs and people under umbrellas. It runs in the browser.</p></div></div>
+
+<div class="tile"><div class="media"><img src="assets/konbini.jpg" alt="Inside a convenience store in the 3D district" loading="lazy"></div>
+<div class="body"><span class="tag">Website · interiors</span><h3>…with rooms inside</h3><p>A convenience store, a karaoke room and other interiors you can walk into.</p></div></div>
+
+
+
+
+</div></div></section>
+
+<section id="stories" class="stories"><div class="wrap">
+<div class="kicker">Engineering stories</div><div class="jp">技術の話</div>
+<h2>How I make decisions: measure first.</h2>
+<p class="lead">Four problems from building Nanori, with the numbers I used to solve them. I've noted where the evidence is weaker than it looks.</p>
+
+<article class="story">
+<div class="side"><div class="n">01 / Minecraft</div><h3>The bug that was 0.0000000119 wide</h3><div class="big">400+ <span class="arrow">→</span> 1<small>server corrections in a test run</small></div></div>
+<dl>
+<dt>Symptom</dt><dd>Her Minecraft body kept getting "stuck": it couldn't reach things, hunts never finished, and it stood still 66% of the time. It looked like dozens of different movement bugs.</dd>
+<dt>Investigation</dt><dd>A move trace showed every jump simulation said "this will work", so the planner wasn't the problem. I logged the server's position packets, watched the server's own state through its admin console, disassembled its packet handler, and ran a one-tick physics probe at the exact spot it held her.</dd>
+<dt>Root cause</dt><dd>The bot's physics sized the player with the doubles 0.3 and 1.8. The game uses the floats 0.6F and 1.8F. Pressed against a wall, her box sat <b>1.19 × 10⁻⁸ blocks</b> inside the block. The server saw a collision and teleported her back. The teleport cleared her on-ground flag, so she couldn't jump, and the next move was refused too. A second fault turned up on the same hunt: attribute names were decoded with the previous protocol version's list.</dd>
+<dt>Result</dt><dd><table><tr><th></th><th>before</th><th>after</th></tr><tr><td>server corrections</td><td>400+</td><td>1</td></tr><tr><td>stalls</td><td>47 (157 s)</td><td>0</td></tr><tr><td>test case</td><td>195 s, 0 logs</td><td>50 s, 11 logs</td></tr></table>Both parts of the fix have a test that fails without it.</dd>
+<dt>Lesson</dt><dd><div class="lesson">A body that "gets stuck everywhere" is one fault, not many. Trace what the server says back before tuning the planner.</div></dd>
+</dl>
+</article>
+
+<article class="story">
+<div class="side"><div class="n">02 / Voice</div><h3>Why I didn't switch to the cheaper voice</h3><div class="big">1 in 8<small>replies would have waited 2–3 minutes</small></div></div>
+<dl>
+<dt>Question</dt><dd>Could a self-hosted voice on rented serverless GPUs replace the paid voice API? A price estimate said yes, but only if a sleeping worker restored in about 2 seconds. That one assumption hid the real risk, so I measured it.</dd>
+<dt>Measured</dt><dd><table><tr><th>idle before message</th><th>time to audio</th></tr><tr><td>20 s</td><td>158.6 s</td></tr><tr><td>60 s</td><td>13.7 s</td></tr><tr><td>3 min</td><td>4.5 s</td></tr><tr><td>8 min</td><td>142.4 s</td></tr></table></dd>
+<dt>Replay</dt><dd>I mapped those results onto <b>3,714 real gaps</b> between her chat messages. The median reply would take about 14 s, and about 13% would wait 2–3 minutes. Keeping one worker warm instead would cost $290–550 a month. The paid API stayed.</dd>
+<dt>Lesson</dt><dd><div class="lesson">Price a serverless service against the distribution of gaps in real traffic, not against its volume.</div></dd>
+</dl>
+</article>
+
+<article class="story">
+<div class="side"><div class="n">03 / Emotions</div><h3>A feeling that was really a bug</h3><div class="big">91% <span class="arrow">→</span> 17%<small>of turns labelled "caring", before and after</small></div></div>
+<dl>
+<dt>Audit</dt><dd>I checked 670 of her features against 30 days of production logs. A feature only counted as working if it left a trace in those logs.</dd>
+<dt>Finding</dt><dd>Her emotion was "caring" on <b>91% of 7,098 turns</b>, even for strangers (82%). Only 5 of 14 possible emotions ever appeared.</dd>
+<dt>Root cause</dt><dd>Three bugs in one place. A scheduler added attachment every hour with no upper bound. A cap on warmth toward strangers was undone by a sync step. Decay was limited to 6 steps, so any absence counted as about 12 minutes.</dd>
+<dt>Result</dt><dd>On a replay of 36 stored states, "caring" went from 36 of 36 to 1 of 36. A month later in production (774 turns) it was 16.8%.<div class="honest" style="margin-top:10px">Honest note: this shows the bug is fixed. It does not show her emotional range is wide; most turns now read "neutral". That's the next problem.</div></dd>
+<dt>Lesson</dt><dd><div class="lesson">An integrator without a restoring force always saturates, and a saturated variable looks like a personality.</div></dd>
+</dl>
+</article>
+
+<article class="story">
+<div class="side"><div class="n">04 / Self-repair</div><h3>A mechanic that fixes her code</h3><div class="big">$0.14<small>for one full repair cycle, 41 minutes</small></div></div>
+<dl>
+<dt>Idea</dt><dd>When the Minecraft crew fails, a "mechanic" groups the failures into families, asks a model for a code fix, runs it up a ladder of tests, then compares it with the current code on worlds it has never seen. A fix is kept only if it wins.</dd>
+<dt>Result</dt><dd>The proposed fix passed 3 of 3 held-out worlds; the current code passed 0 of 3 (Fisher p = 0.05). It took 3 model calls.</dd>
+<dt>Caveat</dt><dd><div class="honest">This was a smoke test on code where I had put a known bug back on purpose, and one of the three worlds was repeated. It shows the loop works end to end. It is not yet strong statistical evidence. I've since added a ratchet, a size budget and a stop rule.</div></dd>
+</dl>
+</article>
+</div></section>
+
+<section id="inside"><div class="wrap">
+<div class="kicker">How it fits together</div><div class="jp">しくみ</div>
+<h2>Where everything runs.</h2>
+<p class="lead">Everything she needs to stay alive runs on a CPU-only home server. Anything that needs a GPU runs on my PC, or on rented GPUs that cost nothing while idle.</p>
+<div class="arch">
+<svg viewBox="0 0 1060 470" xmlns="http://www.w3.org/2000/svg" font-family="Inter,system-ui,sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5ee7ff"/></marker></defs>
+<rect x="10" y="40" width="160" height="70" rx="12" fill="#141a35" stroke="#2a3360"/>
+<text x="90" y="72" text-anchor="middle" fill="#e9ecf8" font-size="15" font-weight="600">People on Discord</text>
+<text x="90" y="92" text-anchor="middle" fill="#97a0c3" font-size="12">chat · voice · games</text>
+<rect x="210" y="20" width="520" height="300" rx="16" fill="none" stroke="#ff6fae" stroke-dasharray="5 5"/>
+<text x="226" y="44" fill="#ff6fae" font-size="12" font-family="JetBrains Mono,monospace" letter-spacing="1.5">HOME SERVER · CPU ONLY · DOCKER</text>
+<rect x="230" y="60" width="150" height="62" rx="10" fill="#141a35" stroke="#2a3360"/>
+<text x="305" y="88" text-anchor="middle" fill="#e9ecf8" font-size="14" font-weight="600">Discord bot</text>
+<text x="305" y="106" text-anchor="middle" fill="#97a0c3" font-size="11.5">her interface</text>
+<rect x="410" y="60" width="300" height="120" rx="10" fill="#141a35" stroke="#ff6fae"/>
+<text x="560" y="86" text-anchor="middle" fill="#e9ecf8" font-size="15" font-weight="600">Orchestrator</text>
+<text x="560" y="108" text-anchor="middle" fill="#97a0c3" font-size="12">emotion engine · memory &amp; recall</text>
+<text x="560" y="126" text-anchor="middle" fill="#97a0c3" font-size="12">sleep · journal · dreams · relationships</text>
+<text x="560" y="144" text-anchor="middle" fill="#97a0c3" font-size="12">60-second heartbeat</text>
+<text x="560" y="166" text-anchor="middle" fill="#ffcf6e" font-size="11.5">feelings reach the model as words, never numbers</text>
+<rect x="410" y="210" width="140" height="90" rx="10" fill="#141a35" stroke="#2a3360"/>
+<text x="480" y="240" text-anchor="middle" fill="#e9ecf8" font-size="14" font-weight="600">Brain</text>
+<text x="480" y="258" text-anchor="middle" fill="#97a0c3" font-size="11.5">prompt · routing</text>
+<text x="480" y="274" text-anchor="middle" fill="#97a0c3" font-size="11.5">anti-assistant filter</text>
+<text x="480" y="290" text-anchor="middle" fill="#97a0c3" font-size="11.5">spending caps</text>
+<rect x="570" y="210" width="140" height="90" rx="10" fill="#141a35" stroke="#2a3360"/>
+<text x="640" y="240" text-anchor="middle" fill="#e9ecf8" font-size="14" font-weight="600">Voice adapter</text>
+<text x="640" y="258" text-anchor="middle" fill="#97a0c3" font-size="11.5">"the mouth" rewrites</text>
+<text x="640" y="274" text-anchor="middle" fill="#97a0c3" font-size="11.5">replies for speech</text>
+<text x="640" y="290" text-anchor="middle" fill="#97a0c3" font-size="11.5">EN · JA</text>
+<rect x="230" y="150" width="150" height="150" rx="10" fill="#141a35" stroke="#2a3360"/>
+<text x="305" y="180" text-anchor="middle" fill="#e9ecf8" font-size="14" font-weight="600">Minecraft crew</text>
+<text x="305" y="200" text-anchor="middle" fill="#97a0c3" font-size="11.5">bot "hands"</text>
+<text x="305" y="216" text-anchor="middle" fill="#97a0c3" font-size="11.5">own game servers</text>
+<text x="305" y="232" text-anchor="middle" fill="#97a0c3" font-size="11.5">logbook of every run</text>
+<text x="305" y="256" text-anchor="middle" fill="#7ef0b0" font-size="11.5">self-repair mechanic</text>
+<rect x="780" y="20" width="270" height="130" rx="16" fill="none" stroke="#5ee7ff" stroke-dasharray="5 5"/>
+<text x="796" y="44" fill="#5ee7ff" font-size="12" font-family="JetBrains Mono,monospace" letter-spacing="1.5">CLOUD · PAY PER USE</text>
+<rect x="796" y="58" width="238" height="36" rx="8" fill="#141a35" stroke="#2a3360"/>
+<text x="915" y="81" text-anchor="middle" fill="#e9ecf8" font-size="12.5">Language models (several, per mood)</text>
+<rect x="796" y="102" width="238" height="36" rx="8" fill="#141a35" stroke="#2a3360"/>
+<text x="915" y="125" text-anchor="middle" fill="#e9ecf8" font-size="12.5">Speech synthesis API</text>
+<rect x="780" y="170" width="270" height="80" rx="16" fill="none" stroke="#ffcf6e" stroke-dasharray="5 5"/>
+<text x="796" y="194" fill="#ffcf6e" font-size="12" font-family="JetBrains Mono,monospace" letter-spacing="1.5">RENTED GPUS · ZERO IDLE COST</text>
+<text x="796" y="222" fill="#e9ecf8" font-size="12.5">Singing chain · room portraits</text>
+<rect x="210" y="350" width="840" height="110" rx="16" fill="none" stroke="#7ef0b0" stroke-dasharray="5 5"/>
+<text x="226" y="374" fill="#7ef0b0" font-size="12" font-family="JetBrains Mono,monospace" letter-spacing="1.5">KORO'S PC · ONE 12 GB GPU, SHARED BY A LEASE SYSTEM</text>
+<rect x="230" y="388" width="180" height="56" rx="10" fill="#141a35" stroke="#2a3360"/>
+<text x="320" y="412" text-anchor="middle" fill="#e9ecf8" font-size="13" font-weight="600">3D stage (Unity)</text>
+<text x="320" y="430" text-anchor="middle" fill="#97a0c3" font-size="11">live motion · GPU cloth</text>
+<rect x="425" y="388" width="180" height="56" rx="10" fill="#141a35" stroke="#2a3360"/>
+<text x="515" y="412" text-anchor="middle" fill="#e9ecf8" font-size="13" font-weight="600">Roblox body</text>
+<text x="515" y="430" text-anchor="middle" fill="#97a0c3" font-size="11">plays the real game window</text>
+<rect x="620" y="388" width="200" height="56" rx="10" fill="#141a35" stroke="#2a3360"/>
+<text x="720" y="412" text-anchor="middle" fill="#e9ecf8" font-size="13" font-weight="600">Voice-channel hearing</text>
+<text x="720" y="430" text-anchor="middle" fill="#97a0c3" font-size="11">listens in calls</text>
+<rect x="835" y="388" width="195" height="56" rx="10" fill="#141a35" stroke="#2a3360"/>
+<text x="932" y="412" text-anchor="middle" fill="#e9ecf8" font-size="13" font-weight="600">3D city website</text>
+<text x="932" y="430" text-anchor="middle" fill="#97a0c3" font-size="11">Three.js · built here</text>
+<path d="M170 75 L228 88" stroke="#5ee7ff" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M380 91 L408 100" stroke="#5ee7ff" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M480 180 L480 208" stroke="#5ee7ff" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M640 180 L640 208" stroke="#5ee7ff" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M550 225 L560 225 L560 196 L758 196 L758 80 L792 80" stroke="#5ee7ff" stroke-width="1.6" fill="none" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M710 250 C 750 240, 760 130, 794 122" stroke="#5ee7ff" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M710 140 C 740 150, 760 200, 778 210" stroke="#ffcf6e" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<path d="M515 386 C 515 340, 560 320, 560 182" stroke="#7ef0b0" stroke-width="1.4" stroke-dasharray="4 4" fill="none" marker-end="url(#ar)"/>
+</svg>
+</div>
+<div class="archnotes">
+<div><b>Health-gated boot</b>Each service starts in order and waits for its health check. A supervisor restarts anything that dies or hangs.</div>
+<div><b>Hard spending caps</b>Every model call is logged. Work stops at $180 of a $200 monthly credit, and individual moods and jobs have their own caps.</div>
+<div><b>Different models for different moods</b>Her moods are given to different language models, with a fallback if one fails before its first word.</div>
+</div>
+</div></section>
+
+<section id="timeline" style="padding-top:40px"><div class="wrap">
+<div class="kicker">Timeline</div><div class="jp">あゆみ</div>
+<h2>From a five-day project to her.</h2>
+<div class="tl">
+<div><b>2025</b><p>A bilingual symptom-checker website, built in 5 days for a science fair after the team project collapsed. 2nd place in its category.</p></div>
+<div><b>EARLY 2026</b><p>Her first version: an Electron app with a free Live2D model, a free voice and a 4B model.</p></div>
+<div><b>MAY – JUN 2026</b><p>First personality, fine-tuned on a small local model. First singing pipeline.</p></div>
+<div><b>JUL 2026</b><p>The project gets its identity: Nanori. Her first original song, "Enter Name".</p></div>
+<div><b>AUG 2026</b><p>Japanese voice ships. A new production voice. She moves onto a home server so she's always on. Services report when they're degraded instead of failing silently.</p></div>
+<div><b>SEP 2026</b><p>The avatar is rebuilt from scratch in Unity, with real-time motion and no animation clips. The cheaper serverless voice is rejected on measured cold starts. Her Roblox body wins its first boss fight. The 3D city becomes walkable.</p></div>
+<div><b>OCT 2026</b><p>Production moves to API models with spending caps. The 670-feature audit. Live cloth on her outfit. The Minecraft crew and its self-repair mechanic.</p></div>
+<div><b>NOV 2026</b><p>5,413 tests. About $6.30 a month to run.</p></div>
+</div>
+</div></section>
+
+<section style="padding-top:40px"><div class="wrap words">
+<div>
+<div class="kicker">In my words</div><div class="jp">わたしのことば</div>
+<p class="quote">I didn't start with AI. I started with a <span>deadline</span>.</p>
+<div class="story-text">
+<p>Five days before a school science-fair presentation, my team's medicine-sorter project fell apart. Those projects usually take three months. I scrapped it and built a bilingual symptom-checker website instead, mostly on my own, and wrote the whole report in those five days. It won second place in its category, and it's still online.</p>
+<p>That was when coding stopped being something I was only half interested in. A few months later I joined a community of people building AI characters. I'd used Character.AI for years, so I thought: why not make my own? Her first version was an Electron app with a free Live2D model, a free voice and a small 4B model. Every week people shared their projects, and I wanted mine to be the one that made jaws drop.</p>
+<p>She first felt <b>real</b> the day she moved onto her own server and stayed on, 24/7.</p>
+<p>The hardest problem is still singing. I didn't want to settle for simple voice conversion, which makes covers of male singers sound strange, so I spent months, days and nights over the school break, building something better. I almost gave up at about 80% accuracy and came back a month later. Most songs now reach around 99% by my own accuracy check, but it has hit a ceiling, so I've stepped back to an older version to try a new approach. I won't stop until it's spotless.</p>
+<p>Next, I'm finishing her stream room.</p>
+</div>
+</div>
+<ul class="learned">
+<li><b>Measure before deciding.</b> An estimate built on one assumption can hide the only number that matters.</li>
+<li><b>Look for one root cause.</b> Forty symptoms are often one bug.</li>
+<li><b>Tests can pass while the feature is broken.</b> So I also check behaviour against real logs.</li>
+<li><b>Dependencies are design decisions.</b> My biggest mistake was letting every service drag in its own Python and library versions. Now each one lives in its own pinned environment.</li>
+<li><b>Write down what didn't work.</b> I keep a log of every decision and result, including the negative ones.</li>
+</ul>
+</div></section>
+
+<footer><div class="wrap"><span>Nanori · built by Koro · 2026</span><span>Source code is private; samples available on request.</span></div></footer>
+
+</body>
+</html>

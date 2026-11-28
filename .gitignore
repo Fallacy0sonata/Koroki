@@ -106,3 +106,8 @@ AGENT_ARCHITECTURE.md
 docs/project_brief.md
 docs/README.md
 docs/architecture_map.md
+
+# portfolio website assets are public on purpose
+!docs/assets/
+!docs/assets/*.mp4
+!docs/assets/*.mp3

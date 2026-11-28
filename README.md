@@ -4,11 +4,13 @@
 
 **An AI girl with a home of her own — who keeps living when nobody's talking to her.**
 
-**Developed solo by Shinnasit Naowaphananon (Thailand), Feb 2026 – present.**
+**Developed solo by Koro, Feb 2026 – present.**
+
+**🌙 Portfolio site: [fallacy0sonata.github.io/Koroki](https://fallacy0sonata.github.io/Koroki/)**
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-typed_services-009688)
-![Tests](https://img.shields.io/badge/tests-2%2C900%2B_passing-2ea44f)
+![Tests](https://img.shields.io/badge/tests-5%2C400%2B-2ea44f)
 ![Solo](https://img.shields.io/badge/built-solo-ff9a62)
 
 *She started under the codename **Koroki** — the repo keeps that name. She doesn't.*
