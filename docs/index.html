@@ -110,6 +110,11 @@ nav ul a:hover{color:var(--ink);text-decoration:none}
 .story td,.story th{border-bottom:1px solid var(--line);padding:5px 16px 5px 0;text-align:left;font-weight:400}
 .story th{color:var(--dim);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
 .lesson{border-left:3px solid var(--pink);padding:6px 0 6px 16px;font-family:var(--display);font-size:19px;line-height:1.4;color:var(--ink)}
+.tldr{max-width:820px;margin:34px auto 0;padding:22px 26px;border:1px solid var(--line);border-left:3px solid var(--pink);border-radius:12px;background:var(--bg2)}
+.tldr ul{margin:10px 0 0;padding-left:20px;color:#cfd5ec}
+.tldr li{margin:6px 0}
+.tldr li b{color:var(--ink)}
+.plain{font-family:var(--display);font-size:18px;line-height:1.45;color:var(--ink)}
 .honest{font-size:14.5px;color:var(--amber);background:rgba(255,207,110,.07);border:1px solid rgba(255,207,110,.25);border-radius:10px;padding:10px 14px}
 .arrow{color:var(--green)}
 
@@ -178,6 +183,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <div class="num"><b>4</b><span>bodies: chat, 3D stage, Minecraft, Roblox</span></div>
 </div></div>
 
+<div class="wrap"><div class="tldr">
+<div class="kicker">In 30 seconds</div>
+<ul>
+<li><b>What she is:</b> an AI character who keeps living between conversations. She has moods, memories of people, a sleep cycle, and a voice in English and Japanese.</li>
+<li><b>What I built, alone:</b> her mind, her emotion system, her voice and singing, a 3D body in Unity, game-playing bodies in Minecraft and Roblox, and a 3D city in the browser.</li>
+<li><b>How I work:</b> I measure before I decide. The four engineering stories below each start with a one-line summary.</li>
+</ul>
+</div></div>
+
 <section id="who"><div class="wrap who">
 <div>
 <div class="kicker">Who she is</div><div class="jp">なのり について</div>
@@ -234,6 +248,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <article class="story">
 <div class="side"><div class="n">01 / Minecraft</div><h3>The bug that was 0.0000000119 wide</h3><div class="big">400+ <span class="arrow">→</span> 1<small>server corrections in a test run</small></div></div>
 <dl>
+<dt>In short</dt><dd><div class="plain">A rounding difference of about a hundred-millionth of a block made the game think she was inside a wall. I found it by reading what the game server said back.</div></dd>
 <dt>Symptom</dt><dd>Her Minecraft body kept getting "stuck": it couldn't reach things, hunts never finished, and it stood still 66% of the time. It looked like dozens of different movement bugs.</dd>
 <dt>Investigation</dt><dd>A move trace showed every jump simulation said "this will work", so the planner wasn't the problem. I logged the server's position packets, watched the server's own state through its admin console, disassembled its packet handler, and ran a one-tick physics probe at the exact spot it held her.</dd>
 <dt>Root cause</dt><dd>The bot's physics sized the player with the doubles 0.3 and 1.8. The game uses the floats 0.6F and 1.8F. Pressed against a wall, her box sat <b>1.19 × 10⁻⁸ blocks</b> inside the block. The server saw a collision and teleported her back. The teleport cleared her on-ground flag, so she couldn't jump, and the next move was refused too. A second fault turned up on the same hunt: attribute names were decoded with the previous protocol version's list.</dd>
@@ -245,6 +260,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <article class="story">
 <div class="side"><div class="n">02 / Voice</div><h3>Why I didn't switch to the cheaper voice</h3><div class="big">1 in 8<small>replies would have waited 2–3 minutes</small></div></div>
 <dl>
+<dt>In short</dt><dd><div class="plain">A cheaper voice looked good on paper. I tested it against her real chat history, and about 1 in 8 replies would have been minutes late, so I kept the paid one.</div></dd>
 <dt>Question</dt><dd>Could a self-hosted voice on rented serverless GPUs replace the paid voice API? A price estimate said yes, but only if a sleeping worker restored in about 2 seconds. That one assumption hid the real risk, so I measured it.</dd>
 <dt>Measured</dt><dd><table><tr><th>idle before message</th><th>time to audio</th></tr><tr><td>20 s</td><td>158.6 s</td></tr><tr><td>60 s</td><td>13.7 s</td></tr><tr><td>3 min</td><td>4.5 s</td></tr><tr><td>8 min</td><td>142.4 s</td></tr></table></dd>
 <dt>Replay</dt><dd>I mapped those results onto <b>3,714 real gaps</b> between her chat messages. The median reply would take about 14 s, and about 13% would wait 2–3 minutes. Keeping one worker warm instead would cost $290–550 a month. The paid API stayed.</dd>
@@ -255,6 +271,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <article class="story">
 <div class="side"><div class="n">03 / Emotions</div><h3>A feeling that was really a bug</h3><div class="big">91% <span class="arrow">→</span> 17%<small>of turns labelled "caring", before and after</small></div></div>
 <dl>
+<dt>In short</dt><dd><div class="plain">She seemed to always feel "caring", even toward strangers. It wasn't her personality. Three bugs were stacking up, and I traced them through 30 days of logs.</div></dd>
 <dt>Audit</dt><dd>I checked 670 of her features against 30 days of production logs. A feature only counted as working if it left a trace in those logs.</dd>
 <dt>Finding</dt><dd>Her emotion was "caring" on <b>91% of 7,098 turns</b>, even for strangers (82%). Only 5 of 14 possible emotions ever appeared.</dd>
 <dt>Root cause</dt><dd>Three bugs in one place. A scheduler added attachment every hour with no upper bound. A cap on warmth toward strangers was undone by a sync step. Decay was limited to 6 steps, so any absence counted as about 12 minutes.</dd>
@@ -266,6 +283,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <article class="story">
 <div class="side"><div class="n">04 / Self-repair</div><h3>A mechanic that fixes her code</h3><div class="big">$0.14<small>for one full repair cycle, 41 minutes</small></div></div>
 <dl>
+<dt>In short</dt><dd><div class="plain">When her Minecraft bot fails, a second program proposes a code fix and keeps it only if it does better on worlds it has never seen.</div></dd>
 <dt>Idea</dt><dd>When the Minecraft crew fails, a "mechanic" groups the failures into families, asks a model for a code fix, runs it up a ladder of tests, then compares it with the current code on worlds it has never seen. A fix is kept only if it wins.</dd>
 <dt>Result</dt><dd>The proposed fix passed 3 of 3 held-out worlds; the current code passed 0 of 3 (Fisher p = 0.05). It took 3 model calls.</dd>
 <dt>Caveat</dt><dd><div class="honest">This was a smoke test on code where I had put a known bug back on purpose, and one of the three worlds was repeated. It shows the loop works end to end. It is not yet strong statistical evidence. I've since added a ratchet, a size budget and a stop rule.</div></dd>
